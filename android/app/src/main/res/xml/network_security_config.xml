@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">almasar-stg.rta.ae</domain>
+        <pin-set>
+            <!-- Leaf/server certificate pin (Cert #1: almasar-stg.rta.ae) -->
+            <pin digest="SHA-256">iSUYzv42QhdsS4gI52UC5lJACMLxVMjhfNy1ugGxS+4=</pin>
+
+            <!-- Backup pin: Intermediate CA (Cert chain #2: DigiCert Global G2 TLS RSA SHA256 2020 CA1) -->
+            <pin digest="SHA-256">Wec45nQiFwKvHtuHxSAMGkt19k+uPSw9JlEkxhvYPHk=</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>
+

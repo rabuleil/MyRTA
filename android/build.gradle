@@ -1,0 +1,86 @@
+// android/build.gradle  (root)
+
+buildscript {
+    ext {
+        buildToolsVersion = "35.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 35
+        targetSdkVersion = 35
+
+        // ✅ keep Kotlin as requested
+        kotlinVersion = "1.9.24"
+
+        excludeAppGlideModule = true
+        androidx_lifecycle_version = "3.0.0"
+        playServicesVersion = "18+"
+        firebaseMessagingVersion = "21.0.0"
+        androidXCore = "1.6.0"
+        androidXBrowser = "1.3.0"
+        ndkVersion = "27.3.13750724"
+    }
+
+    repositories {
+        google()
+        mavenCentral()
+        // keep only the repos you actually need
+        maven { url "https://packages.rnd.mendix.com/jcenter" }
+        maven { url "https://www.jitpack.io" }
+        maven { url "https://maven.scijava.org/content/repositories/public/" }
+        maven { url "https://maven.scijava.org/content/repositories/jitpack/" }
+        maven { url "https://maven.scijava.org/content/repositories/jcenter/" }
+    }
+
+    dependencies {
+        classpath "com.android.tools.build:gradle:8.8.2"
+        classpath "com.facebook.react:react-native-gradle-plugin"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
+        // Compose compiler compatible with Kotlin 1.9.24
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:1.5.14"
+        classpath "com.google.gms:google-services:4.4.2"
+
+        // do NOT call applyMendixClassPaths here (not exported in your setup)
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://www.jitpack.io" }
+        maven { url "https://maven.scijava.org/content/repositories/public/" }
+        maven { url "https://maven.scijava.org/content/repositories/jitpack/" }
+        maven { url "https://maven.scijava.org/content/repositories/jcenter/" }
+        maven { url "https://packages.rnd.mendix.com/jcenter" }
+    }
+
+    // 🔧 Globally enforce arm64-v8a for app + libraries to avoid long-path CMake/Ninja issues
+    plugins.withId('com.android.application') {
+        android {
+            defaultConfig {
+                ndk { abiFilters "arm64-v8a" }
+                externalNativeBuild {
+                    cmake { arguments "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" }
+                }
+            }
+        }
+    }
+    plugins.withId('com.android.library') {
+        android {
+            defaultConfig {
+                ndk { abiFilters "arm64-v8a", "x86_64" }
+                externalNativeBuild {
+                    cmake { arguments "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" }
+                }
+            }
+        }
+    }
+}
+
+// Required by React Native
+apply plugin: "com.facebook.react.rootproject"
+
+// Optional: conventional clean task
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
+
